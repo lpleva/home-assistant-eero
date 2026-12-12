@@ -29,9 +29,14 @@
       "date": "2026-12-11",
       "subject": "Fix lint issues",
       "bucket": "implement",
-      "status": "pending",
+      "status": "implemented",
       "reason": "Split. Implement the HA-compatibility part: in custom_components/eero/{binary_sensor,button,device_tracker,light,number,select,sensor,switch,time,update}.py replace `from homeassistant.helpers.entity import EntityCategory` with EntityCategory imported from homeassistant.const (merge into each file's existing homeassistant.const import where there is one). homeassistant.const is EntityCategory's home on every HA version we run, and HA 2026.11 already broke integrations that imported it through a re-export. No behavior change; run the tests. Declined: probatio.EnsureList (we keep voluptuous, as in the Frigidaire triage), the `datetime as dt` alias and the docstring typo, all in upstream's refactored files.",
-      "implemented_in": [],
+      "implemented_in": [
+        "088d84a013943102a5477bd08fe9d75e053b98ea",
+        "10ee2977564683c0e63a43e03c5580c0711dbd6f",
+        "98ada17cbc62def48db87084ebb8550d804f2113",
+        "c475eef0463a1ffc038b0f14f43c559cd7dd44a6"
+      ],
       "triaged": "2026-12-12",
       "source": "triage"
     },
