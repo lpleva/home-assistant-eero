@@ -43,6 +43,7 @@ from .api.network import EeroNetwork
 from .api.resource import EeroResource
 from .config_flow import EeroConfigFlow
 from .device_removal import can_remove_device
+from .ha_compat import set_via_device_id
 from .reservations import (
     check_reservation_is_new,
     clean_reservation_name,
@@ -897,7 +898,7 @@ class EeroEntity(CoordinatorEntity):
             # entity. async_setup_entry registers every configured network
             # before it forwards the platforms, so the lookup finds it.
             if (network_device := self.network_device) is not None:
-                device_info["via_device_id"] = network_device.id
+                set_via_device_id(device_info, network_device.id)
         return device_info
 
     @property
