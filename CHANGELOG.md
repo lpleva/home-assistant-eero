@@ -4,7 +4,7 @@
 
 - No deprecation warnings from eero on Home Assistant 2026.12: the client-to-network "via" link is set as a DeviceInfo attribute instead of a dict key, and entity names are checked against `Undefined` instead of the deprecated `UNDEFINED` alias (both forms stop working in 2027.12). Each falls back to the old form where only it exists, so 2025.2 to 2026.11 keep working; devices, links, names and entity ids are unchanged. 9 new tests.
 
-## Unreleased
+## 1.9.7
 
 - Ready for Home Assistant 2026.11, with nothing for you to do. That release changes how Home Assistant's built-in network trackers work: a newly found tracker is now added disabled, and a tracker that has a MAC address, a unique ID and a config entry gets a device of its own when its integration does not supply one. The eero integration is not built on the part that changed, so on both 2026.10 and 2026.11 a client the eero sees for the first time still shows up as an enabled device tracker, on the same eero client device as its other entities, and existing trackers keep their entity ids, their devices and their enabled or disabled state.
 - The tracker now says "enabled when first added" itself instead of relying on Home Assistant's default, so a later Home Assistant release that moves the disabled default further down cannot quietly turn new clients off.
