@@ -12,5 +12,72 @@
   "notes": [
     "2026-10-09: upstream's open PRs reviewed (none merged upstream): #179 and #173 ported by hand (fork 1.9.4, 1.9.5), #176's idea reimplemented (1.9.6), #181/#159/#148 already covered by the audit fixes. PRs are not commits on upstream/main, so they have no rows here."
   ],
-  "commits": []
+  "commits": [
+    {
+      "sha": "87b1df9b4efb51cb1a2bf849b515756f7b56b59e",
+      "date": "2026-12-11",
+      "subject": "Move integration to repository root and refactor entities",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Upstream's big refactor: integration moved to the repo root, entity code to entity.py, voluptuous swapped for probatio, enums for constants, HACS minimum raised to HA 2026.12, version bump to 1.9.0. Our layout shares none of it. Nothing in it is a fix we lack: the via_device_id link is already ours (1.9.1); the None-guards in the API code are covered by our H3/H4 fixes and current_firmware guard, and the nightlight guards only matter for an eero Beacon (the house has 5 eero Pro 6E, no Beacon: revisit if you add one). Several parts would undo audit fixes: EeroException logs at ERROR from its constructor (C2), the Thread switch still publishes the commissioning credential and operational dataset as attributes (H8), the firmware title drops its last word unconditionally (our 1.9.6 drops it only when it is the version), and the config flow sets a None unique_id when log_id is missing (our reauth fails closed).",
+      "implemented_in": [],
+      "triaged": "2026-12-12",
+      "source": "triage"
+    },
+    {
+      "sha": "1f56e78db30a797ab955939533c2f079533c649d",
+      "date": "2026-12-11",
+      "subject": "Fix lint issues",
+      "bucket": "implement",
+      "status": "pending",
+      "reason": "Split. Implement the HA-compatibility part: in custom_components/eero/{binary_sensor,button,device_tracker,light,number,select,sensor,switch,time,update}.py replace `from homeassistant.helpers.entity import EntityCategory` with EntityCategory imported from homeassistant.const (merge into each file's existing homeassistant.const import where there is one). homeassistant.const is EntityCategory's home on every HA version we run, and HA 2026.11 already broke integrations that imported it through a re-export. No behavior change; run the tests. Declined: probatio.EnsureList (we keep voluptuous, as in the Frigidaire triage), the `datetime as dt` alias and the docstring typo, all in upstream's refactored files.",
+      "implemented_in": [],
+      "triaged": "2026-12-12",
+      "source": "triage"
+    },
+    {
+      "sha": "7d4cfa127c6e5e1546e812cdaa8ccfaa6db30f7b",
+      "date": "2026-12-11",
+      "subject": "Replace deprecated constants",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Two of three parts are already in our fork: our config flow has no CONNECTION_CLASS, and ATTR_MANUFACTURER is defined locally in tracker_attributes.py. The third, LightServiceArgument.BRIGHTNESS instead of ATTR_BRIGHTNESS, needs HA 2026.11 or later and the old constant carries no deprecation warning yet (checked GitHub core issues; values are the same strings); take it when HA starts warning, which the weekly HA log check will show.",
+      "implemented_in": [],
+      "triaged": "2026-12-12",
+      "source": "triage"
+    },
+    {
+      "sha": "d1b952bf5d9e763ba38654302c8a709d1a4450be",
+      "date": "2026-12-11",
+      "subject": "Fix status light brightness, logo path and dateutil requirement",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Already fixed in our fork: set_status_light_brightness(0) already calls set_status_light_off() and light.turn_on already clamps to at least 1 with rounding (H6). The logo path fix is moot (we removed the image platform and the logo constant). Adding python-dateutil to requirements is a package pin we avoid on purpose: our API client imports dateutil lazily from Home Assistant's own install and the manifest keeps requirements empty.",
+      "implemented_in": [],
+      "triaged": "2026-12-12",
+      "source": "triage"
+    },
+    {
+      "sha": "0f9bdcc68d76c6876f91dfbe44cf6a421923852f",
+      "date": "2026-12-11",
+      "subject": "Remove unused blocked apps schema from entity.py",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Removes a duplicated blocked-apps schema from upstream's new entity.py, a file our layout does not have (our schema lives once in __init__.py). Refactor cleanup only.",
+      "implemented_in": [],
+      "triaged": "2026-12-12",
+      "source": "triage"
+    },
+    {
+      "sha": "f71d77d48bdd41282b7332025356dc84b79fcff8",
+      "date": "2026-12-11",
+      "subject": "Always show the advanced step instead of using show_advanced_options",
+      "bucket": "already_here",
+      "status": "already_here",
+      "reason": "Always show the Advanced options step instead of gating it on the deprecated show_advanced_options: our 98dd810 (1.9.3) made the same change in both the config and options flows.",
+      "implemented_in": [],
+      "triaged": "2026-12-12",
+      "source": "triage"
+    }
+  ]
 }
