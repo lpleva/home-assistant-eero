@@ -139,12 +139,12 @@ def load_tracker(base_scanner: type):
         "homeassistant.config_entries": _module(
             "homeassistant.config_entries", ConfigEntry=object
         ),
-        "homeassistant.core": _module("homeassistant.core", HomeAssistant=object),
-        "homeassistant.helpers": _module("homeassistant.helpers"),
-        "homeassistant.helpers.entity": _module(
-            "homeassistant.helpers.entity",
+        "homeassistant.const": _module(
+            "homeassistant.const",
             EntityCategory=types.SimpleNamespace(DIAGNOSTIC="diagnostic"),
         ),
+        "homeassistant.core": _module("homeassistant.core", HomeAssistant=object),
+        "homeassistant.helpers": _module("homeassistant.helpers"),
         "homeassistant.helpers.entity_platform": _module(
             "homeassistant.helpers.entity_platform", AddEntitiesCallback=object
         ),
