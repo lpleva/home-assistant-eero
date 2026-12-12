@@ -66,11 +66,6 @@ class DataclassDeviceInfo:
         MAPPING_USE.append(("get", key))
         return getattr(self, key)
 
-    def __contains__(self, key: object) -> bool:
-        MAPPING_USE.append(("contains", key))
-        return True
-
-
 MAPPING_USE: list[tuple[str, Any]] = []
 
 
