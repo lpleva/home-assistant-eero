@@ -24,12 +24,19 @@ from homeassistant.helpers import (
     entity_registry as er,
 )
 from homeassistant.helpers.entity import EntityDescription
-from homeassistant.helpers.typing import UNDEFINED
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
     DataUpdateCoordinator,
     UpdateFailed,
 )
+
+try:
+    # Home Assistant 2026.12 and later; the UNDEFINED alias is deprecated there
+    # (logged on import) and removed in 2027.12.
+    from homeassistant.helpers.typing import Undefined
+except ImportError:
+    # Before 2026.12 (the fork's minimum is 2025.2) only UNDEFINED exists.
+    from homeassistant.helpers.typing import UNDEFINED as Undefined
 
 from .api import (
     EeroAPI,
@@ -910,7 +917,7 @@ class EeroEntity(CoordinatorEntity):
         device name alone.
         """
         name = self.entity_description.name
-        if name is UNDEFINED:
+        if name is Undefined:
             return None
         return name
 
