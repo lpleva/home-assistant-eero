@@ -162,10 +162,13 @@ def test_a_null_thread_body_raises_nothing() -> None:
     """The thread GET can answer null; the sensors read None instead of raising."""
     found = entities(thread=None)
 
+    switch = entity(found, None, "thread_enabled")
+    assert switch is not None
+    assert not switch.is_on
     for key in THREAD_SENSORS:
         thread_sensor = sensor(found, None, key)
-        if thread_sensor is not None:
-            assert thread_sensor.native_value is None
+        assert thread_sensor is not None, key
+        assert thread_sensor.native_value is None
 
 
 def test_no_thread_secret_in_any_entity_state_or_attribute() -> None:
@@ -182,6 +185,9 @@ def test_no_thread_secret_in_any_entity_state_or_attribute() -> None:
         for secret_key, secret_value in THREAD_SECRETS.items():
             assert secret_key not in attributes, (item.unique_id, secret_key)
             assert secret_value not in repr(values), (item.unique_id, secret_key)
+        # The attribute name the Thread switch used for the master key before
+        # the audit removed it (H8); checked by name since it carried no
+        # separate value of its own.
         assert "thread_network_key" not in attributes, item.unique_id
 
 
