@@ -111,9 +111,15 @@
       "date": "2026-12-14",
       "subject": "Add client, eero and Thread sensors and clean up constants",
       "bucket": "implement",
-      "status": "pending",
+      "status": "implemented",
       "reason": "Mixed commit, split. IMPLEMENT the read-only additions: a Signal Bars sensor for wireless clients (connectivity.score_bars, 0-5 bars), a MAC Address sensor for clients and eeros, an IP Address sensor for eeros (the eero's LAN ip_address), four Thread sensors per network (channel, network name, PAN ID, extended PAN ID; already state attributes of our Thread switch, none is a credential), the client tracker's transmit channel width alongside our existing channel_width_rx, and the binary_sensor attribute cleanup that omits None values (ours prints 'None None' for operating_band when the band is unknown). The 'retry setup when the first refresh returns no network data' part is folded into the 0403fc5 row's spec. ASK (separate approval card): adding CONNECTION_NETWORK_MAC to client and eero device entries, which makes Home Assistant merge an eero client device with any other integration's device that has the same MAC (a Sonos, a camera, a plug), changing device pages and areas: debatable. DECLINE: renaming the sensor keys and entity names (Gateway IP to Gateway IP Address and so on; a rename with no gain, and our has_entity_name entity ids would only drift), renaming the binary_sensor attribute operating_band to band and the API properties ip/mac/name_mac, the Model enum and constant reshuffle, the migration of old 'Client' model devices (a model our fork never created), the README line. Already ours: removing the Thread master key, commissioning credential and dataset from the switch attributes (audit H8), coordinator config_entry and async_config_entry_first_refresh (1.9.0 L9).",
-      "implemented_in": [],
+      "implemented_in": [
+        "146df5cfce0958fa370956c93bab2f96f79775a0",
+        "23f02347e9394785a239243461642084c51eee0c",
+        "5bedbe6e8ce3ee45fc4c94d0631a001f2b4bdfc2",
+        "9a349bd8372d4f6718e18727aab3b77823c0dcda",
+        "fd90ecfdf3742b5efa14c03f2cd0be15524ae84f"
+      ],
       "triaged": "2026-12-19",
       "source": "triage"
     },
