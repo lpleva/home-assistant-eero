@@ -139,9 +139,11 @@
       "date": "2026-12-14",
       "subject": "Split the API update into smaller methods and skip missing networks",
       "bucket": "implement",
-      "status": "pending",
+      "status": "implemented",
       "reason": "Split. IMPLEMENT the correctness part: skip a network whose GET returns no data instead of adding it. Ours does `self.call(...) or {}` and appends the empty dict, so a 200 with a null body builds an EeroNetwork with no url, and its id (url.replace) raises AttributeError in setup or the platforms. Combined with 15dd127's 'retry setup when there is no network data': if networks are configured and none came back, the poll fails, so setup retries and later polls go unavailable rather than half-built. DECLINE the rest: splitting update() into _update_network/_update_network_activity and the EeroUpdateConfig defaults tidy-up are a refactor of their loop, which ours has diverged from (reservations read, release-notes try/except, H4 optional fields).",
-      "implemented_in": [],
+      "implemented_in": [
+        "146df5cfce0958fa370956c93bab2f96f79775a0"
+      ],
       "triaged": "2026-12-19",
       "source": "triage"
     },
