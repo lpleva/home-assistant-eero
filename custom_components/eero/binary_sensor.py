@@ -27,6 +27,7 @@ from .const import (
     DATA_COORDINATOR,
     DOMAIN as EERO_DOMAIN,
 )
+from .tracker_attributes import band_label
 from .util import client_allowed, resource_supports
 
 
@@ -56,7 +57,9 @@ BINARY_SENSOR_DESCRIPTIONS: list[EeroBinarySensorEntityDescription] = [
             "bandwidth_receive": lambda resource: resource.channel_width_rx,
             "bandwidth_transmit": lambda resource: resource.channel_width_tx,
             "channel": lambda resource: resource.channel,
-            "operating_band": lambda resource: f"{resource.interface_frequency[0]} {resource.interface_frequency[1]}",
+            "operating_band": lambda resource: band_label(
+                *resource.interface_frequency
+            ),
         },
     ),
 ]
@@ -189,5 +192,8 @@ class EeroBinarySensorEntity(EeroEntity, BinarySensorEntity):
                     key,
                     func,
                 ) in self.entity_description.extra_attrs_wireless_only.items():
-                    attrs[key] = func(self.resource)
+                    # An unknown value is left out rather than published as
+                    # None (or, for the band, as "None None").
+                    if (value := func(self.resource)) is not None:
+                        attrs[key] = value
         return attrs
