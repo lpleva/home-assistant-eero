@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+New read-only sensors and two poll fixes, written our way from upstream 15dd127 and 0403fc5. Upstream's renames are not taken, so existing entity ids, sensor keys, names and attribute names are unchanged.
+
+- **Signal Bars** sensor for each wireless client: eero's 0-5 bars score (`connectivity.score_bars`), unit "bars". An offline client, whose connectivity block is null, reads unknown instead of raising.
+- **MAC Address** sensor (diagnostic) for every client and every eero.
+- **IP Address** sensor for every eero, with the eero's own LAN address. It is the same "IP Address" sensor clients already have (key `ip`); an eero that reports no address reads unknown.
+- Four **Thread** sensors per network (diagnostic): Thread Channel, Thread Network Name, Thread PAN ID and Thread Extended PAN ID, the values the Thread Enabled switch already shows as attributes. They are created only for a network that has Thread, and a Thread response that comes back null reads unknown instead of raising. The Thread master key, commissioning credential and dataset are still never published (**H8**); a new test reads every property of every entity on every platform and fails if any of them shows up, by key or by value.
+- Client device trackers carry `channel_width_tx` next to `channel_width_rx`, wireless and connected only.
+- The Connected binary sensor no longer publishes a wireless attribute whose value is unknown, and `operating_band` is set only when the band is known ("5 GHz", or "5" when eero sends no unit). It used to read "None None".
+- A network whose request comes back empty is skipped, with a DEBUG line naming the network and never the response body (**C2**). It used to be added as an empty network with no URL, and reading its ID raised. A resource with no URL now has no ID instead of raising.
+- When networks are configured and none of them comes back, the poll fails: the first refresh retries setup, and later polls mark the entities unavailable, instead of carrying on with none of the configured networks.
+- Not taken from upstream: renaming `gateway_ip`, `ip`, `public_ip` and `wan_router_ip` to `*_ip_address`, renaming `operating_band` to `band` and the API properties, the Model enum and constants reshuffle, and the "Client" device-model migration. Adding MAC addresses to the device registry entries, which would merge an eero client's device with another integration's device for the same hardware, is held for a separate decision.
+- 29 new tests (144 in all). `tests/platforms.py` runs the real platform modules on stand-ins for Home Assistant, so entity state and attributes are tested without Home Assistant installed.
+
 ## 1.9.9
 
 - No deprecation warnings from eero on Home Assistant 2026.12: the client-to-network "via" link is set as a DeviceInfo attribute instead of a dict key, and entity names are checked against `Undefined` instead of the deprecated `UNDEFINED` alias (both forms stop working in 2027.12). Each falls back to the old form where only it exists, so 2025.2 to 2026.11 keep working; devices, links, names and entity ids are unchanged. 9 new tests.
