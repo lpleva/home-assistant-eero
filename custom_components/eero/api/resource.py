@@ -16,7 +16,9 @@ class EeroResource:
 
     @property
     def id(self) -> str | None:
-        """ID."""
+        """ID, or None when the resource reports no url."""
+        if self.url is None:
+            return None
         if self.is_network:
             return self.url.replace("/2.2/networks/", "")
         if self.is_eero:

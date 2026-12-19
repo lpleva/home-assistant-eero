@@ -412,8 +412,16 @@ class EeroAPI:
                     network_id in config,
                 ]
             ):
-                network_data = self.call(method=METHOD_GET, url=network_url) or {}
-                resources = network_data.get("resources", {})
+                network_data = self.call(method=METHOD_GET, url=network_url)
+                if not network_data or not isinstance(network_data, dict):
+                    # A 200 with a null, empty or non-object body would build
+                    # a network with no url. Skip it; the body is not logged
+                    # (C2: no whole responses in the log).
+                    _LOGGER.debug(
+                        "Network %s returned no data, skipping it", network_id
+                    )
+                    continue
+                resources = network_data.get("resources") or {}
                 if thread_url := resources.get("thread"):
                     network_data["thread"] = self.call(
                         method=METHOD_GET,
@@ -531,6 +539,12 @@ class EeroAPI:
                             )
                 network_data["activity"] = activity_data
                 networks.append(network_data)
+        if config and not networks:
+            # Networks are configured and none came back: fail the poll, so the
+            # first refresh retries setup (ConfigEntryNotReady) and a later poll
+            # marks the entities unavailable, rather than carrying on with an
+            # account that has none of the configured networks in it.
+            raise EeroException(message="No configured network returned data")
         account.setdefault("networks", {})["data"] = networks
         self.save_response(response=account, name="update_data")
         self.data = EeroAccount(self, account)
