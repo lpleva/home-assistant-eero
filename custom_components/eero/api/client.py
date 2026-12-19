@@ -272,6 +272,15 @@ class EeroClient(EeroResource):
         return self.data.get("mac")
 
     @property
+    def mac_address(self) -> str | None:
+        """MAC address, under the key the eero's MAC Address sensor uses.
+
+        An addition next to `mac`, not a rename: `mac` stays for every
+        existing caller (upstream 15dd127 renamed it; declined).
+        """
+        return self.mac
+
+    @property
     def manufacturer(self) -> str | None:
         """Manufacturer."""
         return self.data.get("manufacturer")
@@ -342,6 +351,14 @@ class EeroClient(EeroResource):
             except (IndexError, ValueError):
                 _LOGGER.debug("Unexpected signal format: %s", signal)
         return (None, None)
+
+    @property
+    def signal_bars(self) -> int | None:
+        """Signal bars (connectivity.score_bars), or None when not reported.
+
+        Read through `connectivity`, which is {} for an explicit null.
+        """
+        return self.connectivity.get("score_bars")
 
     @property
     def source_location(self) -> str | None:

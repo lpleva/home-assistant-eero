@@ -218,6 +218,11 @@ SENSOR_DESCRIPTIONS: list[EeroSensorEntityDescription] = [
         device_class=SensorDeviceClass.TIMESTAMP,
     ),
     EeroSensorEntityDescription(
+        key="mac_address",
+        name="MAC Address",
+        icon="mdi:identifier",
+    ),
+    EeroSensorEntityDescription(
         key="public_ip",
         name="Public IP",
     ),
@@ -230,6 +235,14 @@ SENSOR_DESCRIPTIONS: list[EeroSensorEntityDescription] = [
         native_unit_of_measurement=lambda resource, key: SIGNAL_STRENGTH_UNIT_MAP.get(
             getattr(resource, key)[1], getattr(resource, key)[1]
         ),
+        wireless_only=True,
+    ),
+    EeroSensorEntityDescription(
+        key="signal_bars",
+        name="Signal Bars",
+        icon="mdi:wifi",
+        state_class=SensorStateClass.MEASUREMENT,
+        native_unit_of_measurement="bars",
         wireless_only=True,
     ),
     EeroSensorEntityDescription(
