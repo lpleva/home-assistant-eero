@@ -351,6 +351,7 @@ async def async_setup_entry(
                         description.premium_type and not network.premium_enabled,
                         description.activity_type
                         and key not in activity.get(CONF_ACTIVITY_NETWORK, []),
+                        # Only here: no backup network, eero or profile has thread_* properties.
                         description.thread_only and not network.url_thread,
                     ]
                 ):
