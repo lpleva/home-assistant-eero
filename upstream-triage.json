@@ -83,6 +83,83 @@
       "implemented_in": [],
       "triaged": "2026-12-12",
       "source": "triage"
+    },
+    {
+      "sha": "ccf967f251858f2d01b92be87c1139f18f1ffba5",
+      "date": "2026-12-11",
+      "subject": "Fix device trackers not being created",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Upstream's own regression fix: their 1.9.0 refactor put a hasattr(resource, 'device_tracker') filter on tracker creation, which no profile or client passes, so no trackers were created; it also gives profile trackers a connected state and the consider-home delay. Our fork never had that bug: our device_tracker.py builds trackers with only the premium check (the hasattr filters went in the audit, M9), and our is_connected already applies consider_home to profiles and clients alike (EeroProfile.connected is true when any of its clients is connected). Nothing to take.",
+      "implemented_in": [],
+      "triaged": "2026-12-19",
+      "source": "triage"
+    },
+    {
+      "sha": "d00cff053bfa48787a6e9023d0544d9fe9be1560",
+      "date": "2026-12-11",
+      "subject": "Bump version to 1.9.1",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Upstream's version bump to 1.9.1 in manifest.json (their version, not ours).",
+      "implemented_in": [],
+      "triaged": "2026-12-19",
+      "source": "triage"
+    },
+    {
+      "sha": "15dd1271e6a549b22d57429f1deaabb883b622a5",
+      "date": "2026-12-14",
+      "subject": "Add client, eero and Thread sensors and clean up constants",
+      "bucket": "implement",
+      "status": "pending",
+      "reason": "Mixed commit, split. IMPLEMENT the read-only additions: a Signal Bars sensor for wireless clients (connectivity.score_bars, 0-5 bars), a MAC Address sensor for clients and eeros, an IP Address sensor for eeros (the eero's LAN ip_address), four Thread sensors per network (channel, network name, PAN ID, extended PAN ID; already state attributes of our Thread switch, none is a credential), the client tracker's transmit channel width alongside our existing channel_width_rx, and the binary_sensor attribute cleanup that omits None values (ours prints 'None None' for operating_band when the band is unknown). The 'retry setup when the first refresh returns no network data' part is folded into the 0403fc5 row's spec. ASK (separate approval card): adding CONNECTION_NETWORK_MAC to client and eero device entries, which makes Home Assistant merge an eero client device with any other integration's device that has the same MAC (a Sonos, a camera, a plug), changing device pages and areas: debatable. DECLINE: renaming the sensor keys and entity names (Gateway IP to Gateway IP Address and so on; a rename with no gain, and our has_entity_name entity ids would only drift), renaming the binary_sensor attribute operating_band to band and the API properties ip/mac/name_mac, the Model enum and constant reshuffle, the migration of old 'Client' model devices (a model our fork never created), the README line. Already ours: removing the Thread master key, commissioning credential and dataset from the switch attributes (audit H8), coordinator config_entry and async_config_entry_first_refresh (1.9.0 L9).",
+      "implemented_in": [],
+      "triaged": "2026-12-19",
+      "source": "triage"
+    },
+    {
+      "sha": "702d80c622140a8ac356596ee97d29460992d6e7",
+      "date": "2026-12-14",
+      "subject": "Keep renamed IP sensors on their existing entities",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Follow-up to upstream's sensor-key rename: migrates the old gateway_ip, ip, public_ip and wan_router_ip unique IDs to the new _address keys, puts 'from error' back on UpdateFailed, and fixes their README. We decline the rename (15dd127 row), so the migration has nothing to migrate; our coordinator already chains the original error (raise UpdateFailed(...) from error); README is theirs.",
+      "implemented_in": [],
+      "triaged": "2026-12-19",
+      "source": "triage"
+    },
+    {
+      "sha": "0403fc51efd8a5920d1ab75a972f0ba4ef7027b8",
+      "date": "2026-12-14",
+      "subject": "Split the API update into smaller methods and skip missing networks",
+      "bucket": "implement",
+      "status": "pending",
+      "reason": "Split. IMPLEMENT the correctness part: skip a network whose GET returns no data instead of adding it. Ours does `self.call(...) or {}` and appends the empty dict, so a 200 with a null body builds an EeroNetwork with no url, and its id (url.replace) raises AttributeError in setup or the platforms. Combined with 15dd127's 'retry setup when there is no network data': if networks are configured and none came back, the poll fails, so setup retries and later polls go unavailable rather than half-built. DECLINE the rest: splitting update() into _update_network/_update_network_activity and the EeroUpdateConfig defaults tidy-up are a refactor of their loop, which ours has diverged from (reservations read, release-notes try/except, H4 optional fields).",
+      "implemented_in": [],
+      "triaged": "2026-12-19",
+      "source": "triage"
+    },
+    {
+      "sha": "6c4c06dcd39bb21e5eaf15788e6debb590b1f576",
+      "date": "2026-12-14",
+      "subject": "Add brand images",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Upstream's brand images (8 PNGs under brand/) for their repository; not code.",
+      "implemented_in": [],
+      "triaged": "2026-12-19",
+      "source": "triage"
+    },
+    {
+      "sha": "c7011dc335dd63dad09a4caeac23547973462550",
+      "date": "2026-12-14",
+      "subject": "Bump version to 1.10.0",
+      "bucket": "decline",
+      "status": "declined",
+      "reason": "Upstream's version bump to 1.10.0 in manifest.json.",
+      "implemented_in": [],
+      "triaged": "2026-12-19",
+      "source": "triage"
     }
   ]
 }
