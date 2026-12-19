@@ -79,6 +79,8 @@ class EeroSensorEntityDescription(EeroEntityDescription, SensorEntityDescription
     entity_category: EntityCategory | None = EntityCategory.DIAGNOSTIC
     activity_type: bool = False
     wireless_only: bool = False
+    # Created only for a network that reports a Thread resource.
+    thread_only: bool = False
 
 
 SENSOR_DESCRIPTIONS: list[EeroSensorEntityDescription] = [
@@ -275,6 +277,33 @@ SENSOR_DESCRIPTIONS: list[EeroSensorEntityDescription] = [
         key="status",
         name="Status",
     ),
+    # The Thread network's public identifiers, the same values the Thread
+    # switch shows as attributes. The master key, commissioning credential and
+    # dataset are never a sensor or an attribute (audit H8).
+    EeroSensorEntityDescription(
+        key="thread_channel",
+        name="Thread Channel",
+        icon="mdi:radio-tower",
+        thread_only=True,
+    ),
+    EeroSensorEntityDescription(
+        key="thread_name",
+        name="Thread Network Name",
+        icon="mdi:lan",
+        thread_only=True,
+    ),
+    EeroSensorEntityDescription(
+        key="thread_pan_id",
+        name="Thread PAN ID",
+        icon="mdi:identifier",
+        thread_only=True,
+    ),
+    EeroSensorEntityDescription(
+        key="thread_xpan_id",
+        name="Thread Extended PAN ID",
+        icon="mdi:identifier",
+        thread_only=True,
+    ),
     EeroSensorEntityDescription(
         key="usage_down",
         name="Download Rate",
@@ -322,6 +351,7 @@ async def async_setup_entry(
                         description.premium_type and not network.premium_enabled,
                         description.activity_type
                         and key not in activity.get(CONF_ACTIVITY_NETWORK, []),
+                        description.thread_only and not network.url_thread,
                     ]
                 ):
                     continue

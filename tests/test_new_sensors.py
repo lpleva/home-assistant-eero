@@ -16,11 +16,14 @@ from platforms import (
     EERO_ID,
     MODULES,
     OFFLINE_ID,
+    THREAD_SECRETS,
     WIRED_ID,
     WIRELESS_ID,
     devices,
     entities,
     entity,
+    network_body,
+    snapshot,
 )
 
 def sensor(all_entities, resource_id, key):
@@ -110,6 +113,87 @@ def test_eero_without_an_ip_address_reads_none() -> None:
 
     assert ip_sensor is not None
     assert ip_sensor.native_value is None
+
+
+# --- R4: Thread sensors and H8 ------------------------------------------------
+
+THREAD_SENSORS = {
+    "thread_channel": ("Thread Channel", 15),
+    "thread_name": ("Thread Network Name", "eero-thread"),
+    "thread_pan_id": ("Thread PAN ID", "0x1a2b"),
+    "thread_xpan_id": ("Thread Extended PAN ID", "dead00beef00cafe"),
+}
+
+
+def test_network_has_four_diagnostic_thread_sensors() -> None:
+    """R4: channel, network name, PAN ID and extended PAN ID."""
+    found = entities()
+    for key, (name, value) in THREAD_SENSORS.items():
+        thread_sensor = sensor(found, None, key)
+        assert thread_sensor is not None, key
+        assert thread_sensor.name == name
+        assert thread_sensor.native_value == value
+        assert thread_sensor.entity_description.entity_category == "diagnostic"
+
+
+def test_thread_sensors_match_the_thread_switch_attributes() -> None:
+    """R4: the sensors carry the same data the Thread switch already shows."""
+    found = entities()
+    switch = entity(found, None, "thread_enabled")
+    attrs = switch.extra_state_attributes
+
+    assert sensor(found, None, "thread_channel").native_value == attrs["channel"]
+    assert sensor(found, None, "thread_name").native_value == attrs["thread_network_name"]
+    assert sensor(found, None, "thread_pan_id").native_value == attrs["pan_id"]
+    assert sensor(found, None, "thread_xpan_id").native_value == attrs["extended_pan_id"]
+
+
+def test_a_network_without_thread_gets_no_thread_sensors() -> None:
+    """No Thread resource: no four sensors that could only ever read unknown."""
+    body = network_body()
+    del body["resources"]["thread"]
+    found = entities(network=body)
+
+    for key in THREAD_SENSORS:
+        assert sensor(found, None, key) is None
+
+
+def test_a_null_thread_body_raises_nothing() -> None:
+    """The thread GET can answer null; the sensors read None instead of raising."""
+    found = entities(thread=None)
+
+    for key in THREAD_SENSORS:
+        thread_sensor = sensor(found, None, key)
+        if thread_sensor is not None:
+            assert thread_sensor.native_value is None
+
+
+def test_no_thread_secret_in_any_entity_state_or_attribute() -> None:
+    """H8: the master key, commissioning credential and dataset appear nowhere.
+
+    Every property of every entity of every platform is read, state and
+    attributes alike, and checked by key name and by value.
+    """
+    found = entities()
+    assert found
+    for item in found:
+        values = snapshot(item)
+        attributes = values.get("extra_state_attributes") or {}
+        for secret_key, secret_value in THREAD_SECRETS.items():
+            assert secret_key not in attributes, (item.unique_id, secret_key)
+            assert secret_value not in repr(values), (item.unique_id, secret_key)
+        assert "thread_network_key" not in attributes, item.unique_id
+
+
+def test_no_sensor_description_reads_a_thread_secret() -> None:
+    """H8, at the source: no sensor key is a Thread secret property."""
+    keys = {d.key for d in MODULES["sensor"].SENSOR_DESCRIPTIONS}
+
+    assert not keys & {
+        "thread_master_key",
+        "thread_commissioning_credential",
+        "thread_active_operational_dataset",
+    }
 
 
 # --- R9: declined renames stay declined ---------------------------------------

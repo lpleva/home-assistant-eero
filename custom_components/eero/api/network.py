@@ -752,22 +752,22 @@ class EeroNetwork(EeroResource):
     @property
     def thread_active_operational_dataset(self) -> str | None:
         """Thread active operational dataset."""
-        return self.data.get("thread", {}).get("active_operational_dataset")
+        return (self.data.get("thread") or {}).get("active_operational_dataset")
 
     @property
     def thread_channel(self) -> int | None:
         """Thread channel."""
-        return self.data.get("thread", {}).get("channel")
+        return (self.data.get("thread") or {}).get("channel")
 
     @property
     def thread_commissioning_credential(self) -> str | None:
         """Thread commissioning credentials."""
-        return self.data.get("thread", {}).get("commissioning_credential")
+        return (self.data.get("thread") or {}).get("commissioning_credential")
 
     @property
     def thread_enabled(self) -> bool | None:
         """Thread enabled."""
-        return self.data.get("thread", {}).get("enabled")
+        return (self.data.get("thread") or {}).get("enabled")
 
     @thread_enabled.setter
     def thread_enabled(self, value: bool) -> None:
@@ -784,22 +784,22 @@ class EeroNetwork(EeroResource):
     @property
     def thread_master_key(self) -> str | None:
         """Thread master key."""
-        return self.data.get("thread", {}).get("master_key")
+        return (self.data.get("thread") or {}).get("master_key")
 
     @property
     def thread_name(self) -> str | None:
         """Thread name."""
-        return self.data.get("thread", {}).get("name")
+        return (self.data.get("thread") or {}).get("name")
 
     @property
     def thread_pan_id(self) -> str | None:
         """Thread PAN ID."""
-        return self.data.get("thread", {}).get("pan_id")
+        return (self.data.get("thread") or {}).get("pan_id")
 
     @property
     def thread_xpan_id(self) -> str | None:
         """Thread XPAN ID."""
-        return self.data.get("thread", {}).get("xpan_id")
+        return (self.data.get("thread") or {}).get("xpan_id")
 
     def install_firmware_update(self) -> None:
         """Trigger a firmware update for every eero on this network."""
