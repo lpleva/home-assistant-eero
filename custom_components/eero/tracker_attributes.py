@@ -24,6 +24,17 @@ from typing import Any
 ATTR_MANUFACTURER = "manufacturer"
 
 
+def band_label(frequency: Any, frequency_unit: Any) -> str | None:
+    """Return "5 GHz", "5" without a unit, or None when the frequency is unknown.
+
+    Shared by the tracker's `band` and the Connected binary sensor's
+    `operating_band`, so neither can print "None None" or "5 None".
+    """
+    if not frequency:
+        return None
+    return f"{frequency} {frequency_unit}" if frequency_unit else str(frequency)
+
+
 def client_tracker_attributes(
     client: Any, connected: bool, network_name: str | None
 ) -> dict[str, Any]:
@@ -52,13 +63,12 @@ def client_tracker_attributes(
         attrs[ATTR_MANUFACTURER] = manufacturer
     attrs["network_name"] = network_name
     if client.wireless:
-        frequency, frequency_unit = client.interface_frequency
-        if frequency:
-            attrs["band"] = (
-                f"{frequency} {frequency_unit}" if frequency_unit else str(frequency)
-            )
+        if band := band_label(*client.interface_frequency):
+            attrs["band"] = band
         if client.channel is not None:
             attrs["channel"] = client.channel
         if channel_width_rx := client.channel_width_rx:
             attrs["channel_width_rx"] = channel_width_rx
+        if channel_width_tx := client.channel_width_tx:
+            attrs["channel_width_tx"] = channel_width_tx
     return attrs

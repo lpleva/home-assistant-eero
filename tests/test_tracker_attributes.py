@@ -170,3 +170,28 @@ def test_unknown_reservations_publish_nothing() -> None:
     attrs = ta.client_tracker_attributes(client(None), True, "N")
     assert "ip_reserved" not in attrs
     assert "reserved_ip" not in attrs
+
+
+def test_transmit_channel_width_sits_next_to_receive() -> None:
+    """R5 (upstream 15dd127): channel_width_tx alongside channel_width_rx."""
+    attrs = ta.client_tracker_attributes(client(), True, "N")
+
+    assert attrs["channel_width_rx"] == "80 MHz"
+    assert attrs["channel_width_tx"] == "40 MHz"
+
+
+def test_unknown_transmit_channel_width_is_left_out() -> None:
+    """R5: no tx_rate_info, no channel_width_tx; never published as None."""
+    c = client(connectivity={"signal": "-42 dBm", "rx_rate_info": {"channel_width": "80 MHz"}})
+    attrs = ta.client_tracker_attributes(c, True, "N")
+
+    assert "channel_width_tx" not in attrs
+    assert attrs["channel_width_rx"] == "80 MHz"
+
+
+def test_wired_client_has_no_channel_widths() -> None:
+    """R5: the widths are wireless-only, like the band and channel."""
+    attrs = ta.client_tracker_attributes(client(wireless=False), True, "N")
+
+    assert "channel_width_rx" not in attrs
+    assert "channel_width_tx" not in attrs
