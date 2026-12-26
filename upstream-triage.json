@@ -204,7 +204,9 @@
       "reason": "Merge of upstream PR #193, which brings in 23f7b81 and 025042c (the Amazon sign-in) and nothing else; same bucket and same decision as those commits.",
       "implemented_in": [],
       "triaged": "2026-12-26",
-      "source": "triage"
+      "source": "triage",
+      "asked": "leo:fork:home-assistant-eero:23f7b81",
+      "task": "https://pleva-family-task-manager.vercel.app/app?task=cb31fbe1-db38-496e-9ae4-b0b1afcd16cf"
     }
   ]
 }
