@@ -178,7 +178,9 @@
       "reason": "New sign-in path: the setup screen becomes a menu (email/SMS code, or Amazon account), and the Amazon choice has you open an amazon.com link, sign in, and paste the final URL back, which Home Assistant trades at api.amazon.com (a host the fork does not use today) for a token and then at eero's own /2.2/login/amazon for an eero session. A new sign-in and a new host, so Lukas's call; recommendation is Deny: the house signs in with the email/SMS code, that session works, and our reauth step renews it the same way. Nothing in it fixes anything in the existing login. If ever taken it needs rework: upstream raises errors carrying the raw Amazon and eero response bodies and the pasted callback URL, which its EeroException writes to the log at ERROR (undoes our C2); the state check is skipped when the pasted URL has no state; any pasted text of 16 or more characters can fall through and be sent to eero as a session token; a missing log_id sets a None unique ID (ours fails closed); only timeouts are caught, not other connection errors; and there is no Amazon path for reauth.",
       "implemented_in": [],
       "triaged": "2026-12-26",
-      "source": "triage"
+      "source": "triage",
+      "asked": "leo:fork:home-assistant-eero:23f7b81",
+      "task": "https://pleva-family-task-manager.vercel.app/app?task=cb31fbe1-db38-496e-9ae4-b0b1afcd16cf"
     },
     {
       "sha": "025042c45b0b378bd60ccb4dae94a9e8c4de2ae1",
