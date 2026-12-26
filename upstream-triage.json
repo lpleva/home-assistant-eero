@@ -191,7 +191,9 @@
       "reason": "Same feature as 23f7b81 and goes with that decision: moves the Amazon sign-in methods into api/amazon.py and EeroException into api/exception.py, plus line wrapping in the config flow, with no change in behavior. Nothing to take without the Amazon sign-in; its exception.py still logs the payload at ERROR from the constructor, which our C2 fix removed.",
       "implemented_in": [],
       "triaged": "2026-12-26",
-      "source": "triage"
+      "source": "triage",
+      "asked": "leo:fork:home-assistant-eero:23f7b81",
+      "task": "https://pleva-family-task-manager.vercel.app/app?task=cb31fbe1-db38-496e-9ae4-b0b1afcd16cf"
     },
     {
       "sha": "bde72d1d30459f09af4838548c3f5044d51ce4bf",
